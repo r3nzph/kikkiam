@@ -178,7 +178,7 @@ report.tabsOpened.logicMaster = (await pageTabs()).filter((u) => !tabsBeforeLogi
 /* -------------------------------- SETIFY -------------------------------- */
 const tabsBeforeSetify = await pageTabs();
 await openCard(1);
-await sleep(7000);
+await sleep(12000);
 const setifyBox = await evaluate(`document.getElementById('gameFrame').getBoundingClientRect().toJSON()`);
 report.setify = {
   modal: await evaluate(`(() => {
@@ -200,22 +200,36 @@ report.setify = {
   })()`),
 };
 
-const setify = await attachGameFrame('statpowers.com');
+const setify = await attachGameFrame('wordwall.net');
 if (setify) {
-  const before = await evaluate(`({ title: document.title, canvas: document.querySelector('canvas').toDataURL().length, expression: document.querySelector('textarea').value })`, setify);
-  const typed = await evaluate(`(() => {
-    const ta = document.querySelector('textarea');
-    const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
-    setter.call(ta, '(AnB)');
-    ta.dispatchEvent(new Event('input', { bubbles: true }));
-    const btn = [...document.querySelectorAll('input[type=button], button')].find(b => /evaluate/i.test(b.value || b.textContent || ''));
-    const r = btn.getBoundingClientRect();
-    return { expression: ta.value, button: { x: r.x + r.width / 2, y: r.y + r.height / 2 } };
-  })()`, setify);
-  await clickInside(setifyBox, typed.button.x, typed.button.y);
-  await sleep(2500);
-  const after = await evaluate(`({ canvas: document.querySelector('canvas').toDataURL().length, expression: document.querySelector('textarea').value })`, setify);
-  report.setify.gameplay = { before, clickedEvaluateAt: typed.button, after, diagramRedrawn: before.canvas !== after.canvas };
+  // Wordwall renders the activity on a canvas, so drive it with real clicks.
+  const canvasState = `(() => {
+    const c = document.querySelector('canvas');
+    if (!c) return null;
+    const r = c.getBoundingClientRect();
+    const data = c.toDataURL();
+    let hash = 0;
+    for (let i = 0; i < data.length; i += 997) hash = (hash * 31 + data.charCodeAt(i)) | 0;
+    return { title: document.title, hash, rect: { x: r.x, y: r.y, w: r.width, h: r.height } };
+  })()`;
+  const before = await evaluate(canvasState, setify);
+  // START sits in the middle of the Wordwall start screen.
+  await clickInside(setifyBox, before.rect.x + before.rect.w * 0.5, before.rect.y + before.rect.h * 0.5);
+  await sleep(3000);
+  const quiz = await evaluate(canvasState, setify);
+  await shot('inline-setify-question');
+  // The quiz answers are the row of buttons near the bottom of the canvas.
+  await clickInside(setifyBox, quiz.rect.x + quiz.rect.w * 0.5, quiz.rect.y + quiz.rect.h * 0.82);
+  await sleep(2000);
+  const answered = await evaluate(canvasState, setify);
+  report.setify.gameplay = {
+    before,
+    quiz,
+    answered,
+    startScreenLeft: before.hash !== quiz.hash,
+    answerAccepted: quiz.hash !== answered.hash,
+    title: answered.title
+  };
   await shot('inline-setify-played');
 }
 

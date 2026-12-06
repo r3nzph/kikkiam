@@ -7,7 +7,7 @@ Three games are playable and twelve appear as locked "Coming soon" cards. **Ever
 | # | Game | Topic | Player |
 |---|------|-------|--------|
 | 01 | LOGIC MASTER | Logical Reasoning | Original game written for this arcade (`js/logic-master.js`) |
-| 02 | SETIFY | Set Theory | StatPowers Venn Diagram Calculator, embedded in the window |
+| 02 | SETIFY | Set Theory | Wordwall Venn Diagram activity, embedded in the window |
 | 03 | GRAPH X | Coordinate Geometry and Graphing | Toy Theater *Popcorn*, embedded in the window |
 
 ## Run it locally
@@ -80,7 +80,7 @@ The player stage is `clamp(420px, 66vh, 700px)` tall on desktop (56–62vh on mo
 
 | Game | Response headers | Result verified in Chrome |
 |------|------------------|---------------------------|
-| SETIFY — `statpowers.com/venn.html` | no `X-Frame-Options`, no CSP | **Embeds and plays** |
+| SETIFY — `wordwall.net/embed/6ffd2eb4726843cd856fb3498840c1ab` | no `X-Frame-Options`, no CSP on the embed URL | **Embeds and plays** |
 | GRAPH X — `toytheater.com/popcorn/` | no `X-Frame-Options`, no CSP | **Embeds and plays** |
 | LOGIC MASTER — original local game | not applicable | **Runs in the page** |
 
@@ -122,7 +122,7 @@ For an embedded game add `gameUrl` and set `player: 'embed'`. For a locked card,
 
 ## Verification notes & limitations
 
-- **`scripts/verify-inline-games.mjs`** (headless Chrome over CDP, real mouse events) checks all three games end to end: LOGIC MASTER opens locally, renders a question with its answer options, marks an answer, shows the explanation, advances through to the results screen, replays, and resets on Back to arcade; SETIFY's *Evaluate* with `(AnB)` redraws the Venn canvas inside the frame; Popcorn's *Start* leaves its start screen inside the frame. It also records any new page targets, i.e. new tabs, which stayed empty for all three games.
+- **`scripts/verify-inline-games.mjs`** (headless Chrome over CDP, real mouse events) checks all three games end to end: LOGIC MASTER opens locally, renders a question with its answer options, marks an answer, shows the explanation, advances through to the results screen, replays, and resets on Back to arcade; SETIFY's Wordwall quiz accepts an answer inside the frame; Popcorn's *Start* leaves its start screen inside the frame. It also records any new page targets, i.e. new tabs, which stayed empty for all three games.
 - **Not verified headlessly:** the fullscreen button (the Fullscreen API needs a real user gesture and behaves differently in headless Chrome) and the long-term behaviour of third-party pages. A publisher can change its headers at any time; the overlay message is the honest fallback if that happens.
 - **Third-party content:** Toy Theater's page includes its own navigation and advertisements inside the frame; the arcade does not remove or alter publisher content. SETIFY and GRAPH X require network access; LOGIC MASTER works fully offline.
 - **Fonts** come from Google Fonts; offline use falls back to system fonts.

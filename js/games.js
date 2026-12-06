@@ -49,28 +49,28 @@ const GAMES = [
     title: 'SETIFY',
     category: 'Set Theory',
     filterGroup: 'sets',
-    description: 'Explore set theory through interactive Venn diagrams. Practice union, intersection, complement, and set notation using the Venn Diagram Calculator.',
-    longDescription: 'Explore set theory through interactive Venn diagrams. Practice union, intersection, complement, and set notation using the Venn Diagram Calculator.',
+    description: 'Explore set theory through interactive Venn diagrams. Answer real Venn diagram questions about sets, regions and counts using this Wordwall activity.',
+    longDescription: 'Explore set theory through interactive Venn diagrams. Answer real Venn diagram questions about sets, regions and counts using this Wordwall activity.',
     difficulty: 'Foundational',
     level: 1,
     tint: 'blue',
-    gameUrl: 'https://www.statpowers.com/venn.html',
+    gameUrl: 'https://wordwall.net/embed/6ffd2eb4726843cd856fb3498840c1ab?themeId=1&templateId=5&fontStackId=0',
     player: 'embed',
     cover: 'assets/covers/setify-pastel.jpg',
     source: {
-      name: 'StatPowers',
+      name: 'Wordwall',
       author: '',
-      note: 'External tool',
-      url: 'https://www.statpowers.com/venn.html'
+      note: 'Venn Diagram activity',
+      url: 'https://wordwall.net/resource/11704717/venn-diagram'
     },
     tags: ['Venn diagrams', 'Set operations', 'Set notation'],
     instructions: [
-      'Press Play now and the Venn Diagram Calculator loads inside this window.',
-      'Build Venn diagrams and use them to practise union, intersection, complement and set notation.',
+      'Press Play now and the Wordwall Venn Diagram activity loads inside this window.',
+      'Read each Venn diagram and choose the answer for the set or count it asks about.',
       'Use Back to arcade in the top bar to return to the library.'
     ],
     skills: ['Read and write set notation', 'Practise union, intersection and complement', 'Interpret Venn diagram regions'],
-    note: 'Plays inside the arcade · Venn Diagram Calculator by StatPowers',
+    note: 'Plays inside the arcade · Venn Diagram activity by Wordwall',
     locked: false
   },
   {
