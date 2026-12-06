@@ -4,7 +4,7 @@
    1. Helpers & DOM refs
    2. Game card rendering
    3. Search & filters
-   4. Launch modal (briefing + iframe mode)
+   4. Launch modal (original local game + embedded publisher page)
    5. Navigation & mobile menu
    6. Scroll reveals, progress, header state
    7. Hero canvas background
@@ -32,12 +32,11 @@
 
   const modal = $('#gameModal');
   const modalShell = $('#modalShell');
-  const modalPreview = $('#modalPreview');
   const embedView = $('#embedView');
   const embedFrame = $('#gameFrame');
   const embedWrap = $('#embedWrap');
   const embedLoading = $('#embedLoading');
-  const gameModalTitle = $('#modalTitle');
+  const logicStage = $('#logicGame');
 
   const iconArrow = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const iconPlay = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>';
@@ -46,34 +45,39 @@
 
   let currentGame = null;
   let lastFocused = null;
-  let embedTimer = null;
   let state = { filter: 'all', query: '' };
 
   /* ------------------------ 2. GAME CARD RENDERING ---------------------- */
+  function difficultyDots(level) {
+    return [1, 2, 3]
+      .map((i) => `<i class="${i <= Number(level) ? 'on' : ''}"></i>`)
+      .join('');
+  }
+
   function liveCard(game) {
     return `
       <article class="game-card reveal" data-group="${game.filterGroup}" data-id="${game.id}" data-search="${(game.title + ' ' + game.category + ' ' + game.description).toLowerCase()}">
-        <div class="card-media">
+        <div class="card-media" data-tint="${game.tint || 'lavender'}">
           <img src="${game.cover}" alt="${game.title} cover illustration" loading="lazy" width="1248" height="832">
-          <div class="card-media-shade" aria-hidden="true"></div>
-          <div class="card-media-top">
-            <span class="card-index">${pad(game.id)}</span>
-            <span class="difficulty-pill" data-level="${game.level}">${game.difficulty}</span>
-          </div>
-          <button class="card-play" type="button" data-open-game="${game.id}" aria-label="Play ${game.title} — opens the game briefing">
-            ${iconPlay}
-            Play now
-            ${iconArrow}
-          </button>
+          <span class="card-index">${pad(game.id)}</span>
+          <span class="card-status"><span class="dot" aria-hidden="true"></span>Playable</span>
         </div>
         <div class="card-body">
           <p class="card-category">${game.category}</p>
           <h3 class="card-title">${game.title}</h3>
           <p class="card-desc">${game.description}</p>
-          <div class="card-foot">
-            <span class="live-tag"><span class="dot" aria-hidden="true"></span>Playable</span>
-            <span title="${game.source.name}">${game.source.name}</span>
+          <div class="card-meta">
+            <span class="difficulty" data-level="${game.level}">
+              <span class="difficulty-dots" aria-hidden="true">${difficultyDots(game.level)}</span>
+              ${game.difficulty}
+            </span>
+            <span class="card-source" title="${game.source.name}">${game.source.name}</span>
           </div>
+          <button class="btn-play" type="button" data-open-game="${game.id}" aria-label="Play ${game.title} — opens the launch window">
+            ${iconPlay}
+            Play now
+            ${iconArrow}
+          </button>
         </div>
       </article>`;
   }
@@ -84,20 +88,17 @@
         <div class="card-media">
           <div class="locked-art" style="--hue:${game.hue}">
             <span class="locked-glyph" aria-hidden="true">${game.glyph}</span>
-            <span class="locked-lock" aria-hidden="true">${iconLock}</span>
             <span class="locked-label">Coming soon</span>
           </div>
-          <div class="card-media-top">
-            <span class="card-index">${pad(game.id)}</span>
-          </div>
+          <span class="card-index">${pad(game.id)}</span>
         </div>
         <div class="card-body">
           <p class="card-category">${game.category}</p>
           <h3 class="card-title">${game.title}</h3>
           <p class="card-desc">${game.description}</p>
-          <div class="card-foot">
-            <span class="locked-pill">${iconLock}Locked</span>
-            <span>Season 02</span>
+          <div class="card-meta">
+            <span class="locked-pill">${iconLock}Coming soon</span>
+            <span class="card-source">Season 02</span>
           </div>
         </div>
       </article>`;
@@ -219,54 +220,87 @@
   }
 
   /* ---------------------------- 4. LAUNCH MODAL ------------------------ */
-  function resetEmbed() {
+  let embedTimer = null;
+
+  // One player view, two stages: `embedFrame` loads a publisher's page and
+  // `logicStage` runs the original game written for this site. Neither stage
+  // can open a new tab.
+  function stopEmbed() {
     clearTimeout(embedTimer);
     if (embedFrame) {
       embedFrame.onload = null;
       embedFrame.src = 'about:blank';
+      embedFrame.hidden = false;
     }
     if (embedLoading) {
+      embedLoading.hidden = false;
       embedLoading.classList.remove('is-hidden');
       const p = embedLoading.querySelector('p');
       if (p) p.textContent = 'Loading game…';
     }
-    if (modalShell) modalShell.classList.remove('is-embedding');
-    if (modalPreview) modalPreview.hidden = false;
+    if (logicStage) logicStage.hidden = true;
+    if (window.LogicMaster) window.LogicMaster.reset();
     if (embedView) embedView.hidden = true;
+    if (modalShell) modalShell.classList.remove('is-embedding');
+    if (modal) modal.classList.remove('is-embedding');
     if (document.fullscreenElement && document.exitFullscreen) {
       document.exitFullscreen().catch(() => {});
     }
   }
 
-  function populateModal(game) {
-    $('#modalCover').src = game.cover;
-    $('#modalCover').alt = `${game.title} cover illustration`;
-    $('#modalIndex').textContent = pad(game.id);
-    const diff = $('#modalDifficulty');
-    diff.textContent = game.difficulty;
-    diff.dataset.level = game.level;
-    $('#modalCategory').textContent = game.category;
-    gameModalTitle.textContent = game.title;
-    $('#modalDesc').textContent = game.longDescription || game.description;
-
-    $('#modalTags').innerHTML = (game.tags || []).map((tag) => `<span>${tag}</span>`).join('');
-    $('#modalInstructions').innerHTML = (game.instructions || []).map((step) => `<li>${step}</li>`).join('');
-    $('#modalSkills').innerHTML = (game.skills || []).map((skill) => `<span>${iconCheck}${skill}</span>`).join('');
-
-    const sourceLink = game.builtIn ? 'Play standalone' : 'Visit source site';
-    $('#modalSource').innerHTML = `${game.source.name}${game.source.author ? ` by ${game.source.author}` : ''} · ${game.source.note}. <a href="${game.source.url}" target="_blank" rel="noopener noreferrer">${sourceLink}</a>`;
-
-    const start = $('#modalStart');
-    start.setAttribute('aria-label', `Start ${game.title} inside the arcade`);
-
-    const openTab = $('#modalOpenTab');
-    openTab.href = game.gameUrl;
-    openTab.setAttribute('aria-label', `Open ${game.title} in a new tab`);
-
-    $('#modalNote').textContent = game.note || 'Runs in the arcade · free · no download';
-
+  // Bar, title and footer shared by both stages.
+  function showPlayer(game) {
+    if (embedView) embedView.hidden = false;
+    if (modalShell) modalShell.classList.add('is-embedding');
+    if (modal) modal.classList.add('is-embedding');
     $('#embedTitle').textContent = game.title;
-    $('#embedExternal').href = game.gameUrl;
+    $('#embedSub').textContent = game.category;
+    const foot = $('#embedFoot');
+    if (foot) {
+      foot.innerHTML = game.player === 'local'
+        ? 'Original game built for the arcade · 10 questions per round · <strong>Back to arcade</strong> returns to the library.'
+        : 'Playing the publisher’s own page inside the arcade · <strong>Back to arcade</strong> stops the game.';
+    }
+  }
+
+  // LOGIC MASTER lives in this page, so it starts the moment the modal opens.
+  function playLocal() {
+    if (embedFrame) {
+      embedFrame.hidden = true;
+      embedFrame.src = 'about:blank';
+    }
+    if (embedLoading) embedLoading.hidden = true;
+    if (logicStage) logicStage.hidden = false;
+    if (window.LogicMaster) window.LogicMaster.start();
+  }
+
+  // Publisher pages (SETIFY, GRAPH X) load in the frame; the browser talks to
+  // the publisher directly. Nothing is proxied, sandbox-bypassed or scraped.
+  function playInline(game) {
+    if (logicStage) logicStage.hidden = true;
+    if (embedLoading) {
+      embedLoading.hidden = false;
+      embedLoading.classList.remove('is-hidden');
+      const p = embedLoading.querySelector('p');
+      if (p) p.textContent = `Loading ${game.title}…`;
+    }
+
+    embedFrame.hidden = false;
+    embedFrame.title = `${game.title} — playable inside Discrete Math Arcade`;
+    embedFrame.onload = () => {
+      if (!embedFrame.src || embedFrame.src === 'about:blank') return;
+      clearTimeout(embedTimer);
+      if (embedLoading) embedLoading.classList.add('is-hidden');
+    };
+    embedFrame.src = game.gameUrl;
+
+    // If a publisher ever starts refusing the frame, say so plainly and keep
+    // the student here — no redirect, no dead tab.
+    embedTimer = setTimeout(() => {
+      if (!embedLoading || embedLoading.classList.contains('is-hidden')) return;
+      const p = embedLoading.querySelector('p');
+      if (p) p.textContent = 'Still loading. If this stays blank the publisher is blocking the frame — pick another game from the library. The arcade never sends you to another tab.';
+    }, 15000);
   }
 
   function openGame(id) {
@@ -275,8 +309,10 @@
 
     currentGame = game;
     lastFocused = document.activeElement;
-    resetEmbed();
-    populateModal(game);
+    stopEmbed();
+    showPlayer(game);
+    if (game.player === 'local') playLocal();
+    else playInline(game);
 
     if (typeof modal.showModal === 'function') {
       modal.showModal();
@@ -284,45 +320,20 @@
       modal.setAttribute('open', '');
     }
     document.body.classList.add('modal-open');
-    const closeBtn = $('#modalClose');
-    if (closeBtn) closeBtn.focus({ preventScroll: true });
+
+    // Keyboard users land on the first answer so a round can be played without
+    // hunting for the card.
+    const firstOption = logicStage && !logicStage.hidden
+      ? logicStage.querySelector('.lm-option')
+      : null;
+    const focusTarget = firstOption || $('#embedBack');
+    if (focusTarget) focusTarget.focus({ preventScroll: true });
   }
 
   function closeModal() {
     if (typeof modal.close === 'function') modal.close();
     else modal.removeAttribute('open');
     document.body.classList.remove('modal-open');
-  }
-
-  function startEmbed() {
-    if (!currentGame || !currentGame.embedAllowed) return;
-
-    if (modalPreview) modalPreview.hidden = true;
-    if (embedView) embedView.hidden = false;
-    if (modalShell) modalShell.classList.add('is-embedding');
-    if (embedLoading) embedLoading.classList.remove('is-hidden');
-
-    embedFrame.title = `${currentGame.title} embedded game`;
-    embedFrame.onload = () => {
-      // Ignore the initial about:blank load.
-      if (!embedFrame.src || embedFrame.src === 'about:blank') return;
-      clearTimeout(embedTimer);
-      if (embedLoading) embedLoading.classList.add('is-hidden');
-    };
-    embedFrame.src = currentGame.gameUrl;
-
-    // Gentle fallback if a creator's site refuses to load in a frame.
-    embedTimer = setTimeout(() => {
-      if (!embedLoading || embedLoading.classList.contains('is-hidden')) return;
-      const p = embedLoading.querySelector('p');
-      if (p) p.textContent = 'Still loading — if nothing appears, open the game in a new tab.';
-    }, 12000);
-  }
-
-  function stopEmbed() {
-    resetEmbed();
-    const startBtn = $('#modalStart');
-    if (startBtn) startBtn.focus({ preventScroll: true });
   }
 
   function bindModal() {
@@ -336,17 +347,9 @@
       }
     });
 
-    $('#modalClose').addEventListener('click', closeModal);
-    $('#modalBack').addEventListener('click', closeModal);
-    $('#modalStart').addEventListener('click', startEmbed);
-    $('#embedBack').addEventListener('click', stopEmbed);
-
-    // Games run inside an iframe and ask the arcade to close when their own
-    // "Back to arcade" control is used.
-    window.addEventListener('message', (e) => {
-      if (!embedFrame || e.source !== embedFrame.contentWindow) return;
-      if (e.data && e.data.type === 'arcade:close') closeModal();
-    });
+    $('#embedBack').addEventListener('click', closeModal);
+    const logicBack = $('#logicBack');
+    if (logicBack) logicBack.addEventListener('click', closeModal);
 
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeModal();
@@ -355,15 +358,15 @@
     modal.addEventListener('close', () => {
       // A new game may have been opened before this queued close event ran.
       if (modal.open) return;
+      stopEmbed();
       document.body.classList.remove('modal-open');
-      resetEmbed();
       if (lastFocused && typeof lastFocused.focus === 'function') {
         lastFocused.focus({ preventScroll: true });
       }
       currentGame = null;
     });
 
-    // Fullscreen toggle for the embedded game
+    // Fullscreen inside the game window.
     const fullBtn = $('#embedFull');
     if (fullBtn && embedWrap) {
       fullBtn.addEventListener('click', () => {
@@ -375,10 +378,8 @@
         if (request) {
           Promise.resolve(request.call(embedWrap)).catch(() => {
             const p = embedLoading && embedLoading.querySelector('p');
-            if (p) p.textContent = 'Fullscreen was blocked — use Open in new tab instead.';
+            if (p) p.textContent = 'Fullscreen was blocked by the browser.';
           });
-        } else {
-          window.open(currentGame.gameUrl, '_blank', 'noopener');
         }
       });
 

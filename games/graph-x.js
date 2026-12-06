@@ -79,6 +79,37 @@
         { id: 'E', x: 165, y: 198 }
       ],
       edges: [['A', 'B'], ['B', 'C'], ['C', 'D'], ['B', 'E']]
+    },
+    {
+      name: 'G7',
+      directed: true,
+      vertices: [
+        { id: 'A', x: 70, y: 62 },
+        { id: 'B', x: 242, y: 62 },
+        { id: 'C', x: 242, y: 186 },
+        { id: 'D', x: 70, y: 186 },
+        { id: 'E', x: 156, y: 124 }
+      ],
+      edges: [['A', 'B'], ['B', 'C'], ['C', 'D'], ['D', 'A'], ['A', 'E'], ['E', 'C']]
+    },
+    {
+      name: 'G8',
+      vertices: [
+        { id: 'A', x: 90, y: 56 },
+        { id: 'B', x: 236, y: 56 },
+        { id: 'C', x: 236, y: 190 },
+        { id: 'D', x: 90, y: 190 }
+      ],
+      edges: [['A', 'B'], ['B', 'C'], ['C', 'D'], ['D', 'A'], ['A', 'C'], ['B', 'D']]
+    },
+    {
+      name: 'G9',
+      vertices: [
+        { id: 'A', x: 80, y: 82 },
+        { id: 'B', x: 238, y: 82 },
+        { id: 'C', x: 158, y: 184 }
+      ],
+      edges: [['A', 'B'], ['B', 'C'], ['C', 'A'], ['A', 'A']]
     }
   ];
 
@@ -122,6 +153,69 @@
 
   const isConnected = (g) => components(g).length === 1;
   const degree = (g, id) => neighbors(g, id).length;
+
+  const outNeighbors = (g, id) =>
+    g.edges.reduce((acc, [a, b]) => {
+      if (a === id) acc.push(b);
+      return acc;
+    }, []);
+
+  function isSimpleGraph(g) {
+    if (g.directed) return false;
+    const seen = new Set();
+    for (const [a, b] of g.edges) {
+      if (a === b) return false;
+      const key = [a, b].sort().join('|');
+      if (seen.has(key)) return false;
+      seen.add(key);
+    }
+    return true;
+  }
+
+  function isCompleteGraph(g) {
+    if (g.directed) return false;
+    const ids = g.vertices.map((v) => v.id);
+    for (let i = 0; i < ids.length; i += 1) {
+      for (let j = i + 1; j < ids.length; j += 1) {
+        if (!neighbors(g, ids[i]).includes(ids[j])) return false;
+      }
+    }
+    return true;
+  }
+
+  function hasHamiltonianPath(g) {
+    const ids = g.vertices.map((v) => v.id);
+    const n = ids.length;
+    const visit = (v, seen, count) => {
+      if (count === n) return true;
+      for (const w of new Set(neighbors(g, v))) {
+        if (w === v || seen.has(w)) continue;
+        seen.add(w);
+        if (visit(w, seen, count + 1)) return true;
+        seen.delete(w);
+      }
+      return false;
+    };
+    return ids.some((start) => visit(start, new Set([start]), 1));
+  }
+
+  function hasHamiltonianCycle(g) {
+    if (g.directed) return false;
+    const ids = g.vertices.map((v) => v.id);
+    const n = ids.length;
+    const start = ids[0];
+    const visit = (v, seen, count) => {
+      if (count === n) return neighbors(g, v).includes(start);
+      for (const w of new Set(neighbors(g, v))) {
+        if (w === v || w === start || seen.has(w)) continue;
+        seen.add(w);
+        if (visit(w, seen, count + 1)) return true;
+        seen.delete(w);
+      }
+      return false;
+    };
+    return visit(start, new Set([start]), 1);
+  }
 
   function findCycle(g) {
     const visited = new Set();
@@ -193,12 +287,39 @@
   function graphMarkup(g, highlight) {
     const byId = {};
     g.vertices.forEach((v) => { byId[v.id] = v; });
+    const markerId = `g-arrow-${g.name}`;
 
     const edges = g.edges.map(([a, b]) => {
       const va = byId[a];
       const vb = byId[b];
-      return `<line class="g-edge" x1="${va.x}" y1="${va.y}" x2="${vb.x}" y2="${vb.y}"/>`;
+      const arrow = g.directed ? ` marker-end="url(#${markerId})"` : '';
+
+      if (a === b) {
+        const loop = `M ${va.x - 12} ${va.y - 15} C ${va.x - 46} ${va.y - 54}, ${va.x + 46} ${va.y - 54}, ${va.x + 12} ${va.y - 15}`;
+        return `<path class="g-edge g-loop" d="${loop}"${arrow}/>`;
+      }
+
+      let x1 = va.x;
+      let y1 = va.y;
+      let x2 = vb.x;
+      let y2 = vb.y;
+      if (g.directed) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len;
+        const uy = dy / len;
+        x1 += ux * 20;
+        y1 += uy * 20;
+        x2 -= ux * 20;
+        y2 -= uy * 20;
+      }
+      return `<line class="g-edge" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"${arrow}/>`;
     }).join('');
+
+    const defs = g.directed
+      ? `<defs><marker id="${markerId}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#AFC8BD"/></marker></defs>`
+      : '';
 
     const vertices = g.vertices.map((v) => `
       <g class="g-vertex ${v.id === highlight ? 'is-target' : ''}">
@@ -208,11 +329,12 @@
 
     return `
       <div class="graph-figure">
-        <svg viewBox="0 0 320 232" role="img" aria-label="Graph with ${g.vertices.length} vertices and ${g.edges.length} edges">
+        <svg viewBox="0 0 320 232" role="img" aria-label="${g.directed ? 'Directed ' : ''}graph with ${g.vertices.length} vertices and ${g.edges.length} edges">
+          ${defs}
           ${edges}
           ${vertices}
         </svg>
-        <p class="g-caption">Graph ${g.name}</p>
+        <p class="g-caption">Graph ${g.name}${g.directed ? ' \u00B7 directed' : ''}</p>
       </div>`;
   }
 
@@ -249,6 +371,36 @@
           highlight: vertex.id,
           options: numericOptions(d, 0),
           why: `The degree counts the edges touching ${vertex.id}. It is incident to ${d} edge${d === 1 ? '' : 's'}, so its degree is ${d}.`
+        };
+      }
+
+      case 'adjacency': {
+        const vertex = pick(g.vertices);
+        const adj = Array.from(new Set(neighbors(g, vertex.id))).filter((id) => id !== vertex.id);
+        const correctLabel = adj.length ? adj.join(', ') : 'No adjacent vertices';
+        const seen = new Set([correctLabel]);
+        const wrong = [];
+        const lists = g.vertices
+          .filter((v) => v.id !== vertex.id)
+          .map((v) => Array.from(new Set(neighbors(g, v.id))).filter((id) => id !== v.id));
+        lists.push(g.vertices.map((v) => v.id).filter((id) => id !== vertex.id));
+        lists.push([]);
+        for (const list of shuffle(lists)) {
+          const label = list.length ? list.join(', ') : 'No adjacent vertices';
+          if (seen.has(label)) continue;
+          seen.add(label);
+          wrong.push({ label, correct: false });
+          if (wrong.length === 3) break;
+        }
+        return {
+          type: 'Adjacent vertices',
+          prompt: `Which vertices are adjacent to vertex ${vertex.id}?`,
+          graph: g,
+          highlight: vertex.id,
+          options: shuffle([{ label: correctLabel, correct: true }, ...wrong]),
+          why: adj.length
+            ? `Two vertices are adjacent when an edge joins them. The edges incident to ${vertex.id} join it to ${adj.join(', ')}.`
+            : `${vertex.id} has degree 0, so no vertex is adjacent to it.`
         };
       }
 
@@ -304,6 +456,97 @@
         };
       }
 
+      case 'euler': {
+        const odd = g.vertices.filter((v) => degree(g, v.id) % 2 === 1).length;
+        const connected = isConnected(g);
+        const askCircuit = Math.random() < 0.5;
+        const hasCircuit = connected && odd === 0;
+        const hasPath = connected && (odd === 0 || odd === 2);
+        const answer = askCircuit ? hasCircuit : hasPath;
+        return {
+          type: 'Euler paths & circuits',
+          prompt: askCircuit ? 'Does this graph have an Euler circuit?' : 'Does this graph have an Euler path?',
+          graph: g,
+          options: booleanOptions(answer),
+          why: `${
+            connected ? `The graph is connected and has ${odd} vertices of odd degree.` : 'The graph is disconnected.'
+          } ${
+            askCircuit
+              ? 'An Euler circuit uses every edge exactly once and returns to its start; it exists only when the graph is connected and every vertex has even degree.'
+              : 'An Euler path uses every edge exactly once; it exists only when the graph is connected and has exactly zero or two vertices of odd degree.'
+          } ${answer ? 'This graph satisfies that condition.' : 'This graph does not satisfy that condition.'}`
+        };
+      }
+
+      case 'hamiltonian': {
+        const askCycle = Math.random() < 0.5;
+        const answer = askCycle ? hasHamiltonianCycle(g) : hasHamiltonianPath(g);
+        return {
+          type: 'Hamiltonian paths & cycles',
+          prompt: askCycle ? 'Does this graph have a Hamiltonian cycle?' : 'Does this graph have a Hamiltonian path?',
+          graph: g,
+          options: booleanOptions(answer),
+          why: `${
+            askCycle
+              ? 'A Hamiltonian cycle visits every vertex exactly once and returns to its starting vertex.'
+              : 'A Hamiltonian path visits every vertex exactly once.'
+          } Unlike an Euler trail, this condition is about visiting vertices, not using every edge. ${answer ? 'This graph has one.' : 'This graph does not have one.'}`
+        };
+      }
+
+      case 'directed': {
+        const vertex = pick(g.vertices);
+        const out = Array.from(new Set(outNeighbors(g, vertex.id)));
+        return {
+          type: 'Directed graphs',
+          prompt: `This graph is directed. What is the out-degree of vertex ${vertex.id}?`,
+          graph: g,
+          highlight: vertex.id,
+          options: numericOptions(out.length, 0),
+          why: `The out-degree counts the arcs that leave ${vertex.id}. There ${
+            out.length === 1 ? 'is 1 such arc' : `are ${out.length} such arcs`
+          }${out.length ? ` (to ${out.join(', ')})` : ''}.`
+        };
+      }
+
+      case 'complete': {
+        const complete = isCompleteGraph(g);
+        const n = g.vertices.length;
+        return {
+          type: 'Complete graphs',
+          prompt: 'Is this graph a complete graph?',
+          graph: g,
+          options: booleanOptions(complete),
+          why: complete
+            ? `Every pair of distinct vertices is joined by an edge, so the graph is complete. K${n} has ${(n * (n - 1)) / 2} edges.`
+            : 'A complete graph joins every pair of distinct vertices. Some pairs here are not adjacent, so it is not complete.'
+        };
+      }
+
+      case 'simple': {
+        const simple = isSimpleGraph(g);
+        return {
+          type: 'Simple graphs',
+          prompt: 'Is this a simple graph?',
+          graph: g,
+          options: booleanOptions(simple),
+          why: simple
+            ? 'The graph is undirected and has no loops and no repeated edges, so it is a simple graph.'
+            : 'A simple graph is undirected, has no loops (an edge from a vertex to itself) and no multiple edges between the same pair. This graph contains a loop, so it is not simple.'
+        };
+      }
+
+      case 'representation': {
+        const ones = g.edges.length * 2;
+        return {
+          type: 'Adjacency matrix',
+          prompt: 'How many entries equal 1 in the adjacency matrix of this simple undirected graph?',
+          graph: g,
+          options: numericOptions(ones, 0),
+          why: `Each edge {u, v} produces two 1s: one at row u, column v and one at row v, column u. With ${g.edges.length} edges, the matrix has 2 \u00D7 ${g.edges.length} = ${ones} entries equal to 1.`
+        };
+      }
+
       case 'tree': {
         const tree = isConnected(g) && g.edges.length === g.vertices.length - 1;
         return {
@@ -323,9 +566,34 @@
   }
 
   function buildRound() {
-    const types = ['vertices', 'edges', 'degree', 'connected', 'cycle', 'path', 'tree', 'degree', 'path', 'cycle'];
-    const pool = shuffle(GRAPHS);
-    return types.map((type, i) => makeQuestion(type, pool[i % pool.length]));
+    const pool = shuffle(GRAPHS.filter((g) => !g.directed));
+    const simplePool = shuffle(GRAPHS.filter((g) => !g.directed && isSimpleGraph(g)));
+    const completeGraph = GRAPHS.find((g) => isCompleteGraph(g));
+    const directedGraph = GRAPHS.find((g) => g.directed);
+    const nonSimpleGraph = GRAPHS.find((g) => !g.directed && !isSimpleGraph(g));
+    const special = pick(['complete', 'directed', 'simple', 'representation', 'tree']);
+
+    const specialGraph = special === 'directed'
+      ? directedGraph
+      : special === 'simple'
+        ? nonSimpleGraph
+        : special === 'complete'
+          ? completeGraph
+          : simplePool[0];
+
+    const questions = [
+      makeQuestion('vertices', pool[0]),
+      makeQuestion('edges', pool[1]),
+      makeQuestion('degree', pool[2]),
+      makeQuestion('adjacency', pool[3]),
+      makeQuestion('path', pool[4]),
+      makeQuestion('cycle', pool[5]),
+      makeQuestion('connected', pool[6 % pool.length]),
+      makeQuestion('euler', pool[7 % pool.length]),
+      makeQuestion('hamiltonian', pool[8 % pool.length]),
+      makeQuestion(special, specialGraph)
+    ];
+    return questions;
   }
 
   /* -------------------------------- STATE ------------------------------- */

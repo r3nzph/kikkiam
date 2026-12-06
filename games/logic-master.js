@@ -87,7 +87,38 @@
       q: '\u201C7 is an even number\u201D is a proposition.',
       a: true,
       why: 'It is a declarative statement, and it is false. That still makes it a proposition.'
+    },
+    {
+      q: 'P \u2194 Q is true exactly when P and Q have the same truth value.',
+      a: true,
+      why: 'A biconditional asserts that the two statements always agree in truth value: both true or both false.'
+    },
+    {
+      q: 'P \u2194 Q is equivalent to (P \u2192 Q) \u2227 (Q \u2192 P).',
+      a: true,
+      why: 'The biconditional is the conjunction of both implications, which is why it is true only when the truth values match.'
     }
+  ];
+
+  const TAUTOLOGY_ITEMS = [
+    { text: 'P \u2228 \u00ACP', kind: 'tautology', why: 'By the law of excluded middle, a proposition is either true or false, so P \u2228 \u00ACP is always true.' },
+    { text: 'P \u2227 \u00ACP', kind: 'contradiction', why: 'P and \u00ACP cannot both be true, so the conjunction is always false.' },
+    { text: '(P \u2227 Q) \u2192 P', kind: 'tautology', why: 'If P \u2227 Q is true then P is true, so the implication never has a true premise with a false conclusion.' },
+    { text: 'P \u2192 (P \u2228 Q)', kind: 'tautology', why: 'Whenever P is true, P \u2228 Q is true, so the implication is always true.' },
+    { text: 'P \u2194 \u00ACP', kind: 'contradiction', why: 'No statement can have the opposite truth value to itself, so the biconditional is always false.' },
+    { text: '(P \u2192 Q) \u2228 (Q \u2192 P)', kind: 'tautology', why: 'For any two truth values, at least one of the two implications holds, so the disjunction is always true.' },
+    { text: 'P \u2227 (Q \u2228 \u00ACQ)', kind: 'contingency', why: 'Since Q \u2228 \u00ACQ is always true, the statement reduces to P \u2014 true when P is true and false when P is false.' }
+  ];
+
+  const ARGUMENTS = [
+    { premises: ['P \u2192 Q', 'P'], conclusion: 'Q', valid: true, why: 'Modus ponens: from P \u2192 Q and P, the conclusion Q follows necessarily.' },
+    { premises: ['P \u2192 Q', '\u00ACQ'], conclusion: '\u00ACP', valid: true, why: 'Modus tollens: from P \u2192 Q and \u00ACQ, the conclusion \u00ACP follows necessarily.' },
+    { premises: ['P \u2192 Q', 'Q'], conclusion: 'P', valid: false, why: 'Affirming the consequent is a fallacy: Q could be true for a reason other than P.' },
+    { premises: ['P \u2192 Q', '\u00ACP'], conclusion: '\u00ACQ', valid: false, why: 'Denying the antecedent is a fallacy: \u00ACP does not rule out Q being true independently.' },
+    { premises: ['P \u2228 Q', '\u00ACP'], conclusion: 'Q', valid: true, why: 'Disjunctive syllogism: if at least one of P or Q holds and P fails, then Q must hold.' },
+    { premises: ['P \u2192 Q', 'Q \u2192 R'], conclusion: 'P \u2192 R', valid: true, why: 'Hypothetical syllogism: implications chain, so P \u2192 Q and Q \u2192 R give P \u2192 R.' },
+    { premises: ['P \u2192 Q', 'Q \u2192 R', 'P'], conclusion: 'R', valid: true, why: 'From P and P \u2192 Q we get Q, and from Q and Q \u2192 R we get R.' },
+    { premises: ['P \u2227 Q'], conclusion: 'P', valid: true, why: 'Simplification: if a conjunction is true, each of its conjuncts is true, so P follows.' }
   ];
 
   const REASONING = [
@@ -253,6 +284,33 @@
     };
   }
 
+  function tautologyQuestion(item) {
+    return {
+      type: 'Tautology or contradiction',
+      prompt: `Classify the compound statement ${item.text}.`,
+      context: 'A tautology is true for every assignment of truth values; a contradiction is false for every assignment; a contingency is neither.',
+      options: [
+        { label: 'Tautology', correct: item.kind === 'tautology' },
+        { label: 'Contradiction', correct: item.kind === 'contradiction' },
+        { label: 'Contingency', correct: item.kind === 'contingency' }
+      ],
+      why: item.why
+    };
+  }
+
+  function validityQuestion(item) {
+    return {
+      type: 'Valid argument',
+      prompt: 'Do the premises logically guarantee the conclusion?',
+      context: `Premises: ${item.premises.join(', ')}   \u00B7   Conclusion: ${item.conclusion}`,
+      options: [
+        { label: 'Valid argument', correct: item.valid },
+        { label: 'Invalid argument', correct: !item.valid }
+      ],
+      why: item.why
+    };
+  }
+
   function buildRound() {
     const exprs = shuffle(EXPRESSIONS);
     const reasoning = shuffle(REASONING);
@@ -261,12 +319,12 @@
     const questions = [
       truthValueQuestion(exprs[0]),
       truthValueQuestion(exprs[1]),
-      truthValueQuestion(exprs[2]),
+      truthTableQuestion(exprs[2]),
       truthTableQuestion(exprs[3]),
-      truthTableQuestion(exprs[4]),
-      truthTableQuestion(exprs[5]),
       conceptQuestion(concepts[0]),
       conceptQuestion(concepts[1]),
+      tautologyQuestion(pick(TAUTOLOGY_ITEMS)),
+      validityQuestion(pick(ARGUMENTS)),
       reasoningQuestion(reasoning[0]),
       reasoningQuestion(reasoning[1])
     ];

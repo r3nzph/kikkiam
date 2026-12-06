@@ -61,6 +61,198 @@
     }
   ];
 
+  /* --------------------------- QUESTION HELPERS ------------------------- */
+  const isPrime = (n) => {
+    if (n < 2) return false;
+    for (let d = 2; d * d <= n; d += 1) if (n % d === 0) return false;
+    return true;
+  };
+
+  function numberOptions(answer, min) {
+    const values = new Set([answer]);
+    for (const delta of shuffle([-3, -2, -1, 1, 2, 3, 4])) {
+      if (values.size >= 4) break;
+      const candidate = answer + delta;
+      if (candidate >= min) values.add(candidate);
+    }
+    let extra = answer + 5;
+    while (values.size < 4) {
+      values.add(extra);
+      extra += 1;
+    }
+    return shuffle(Array.from(values)).map((v) => ({ label: String(v), correct: v === answer }));
+  }
+
+  const NOTATION_SPECS = [
+    { notation: 'x is even', pred: (v) => v % 2 === 0 },
+    { notation: 'x is odd', pred: (v) => v % 2 === 1 },
+    { notation: 'x is a multiple of 3', pred: (v) => v % 3 === 0 },
+    { notation: 'x > 6', pred: (v) => v > 6 },
+    { notation: 'x is prime', pred: (v) => isPrime(v) }
+  ];
+
+  const VALID_IDENTITIES = [
+    {
+      statement: 'A \u222A (B \u2229 C) = (A \u222A B) \u2229 (A \u222A C)',
+      law: 'distributive law (union over intersection)',
+      why: 'Union distributes over intersection: an element is in the left side exactly when it is in A, or in both B and C.'
+    },
+    {
+      statement: 'A \u2229 (B \u222A C) = (A \u2229 B) \u222A (A \u2229 C)',
+      law: 'distributive law (intersection over union)',
+      why: 'Intersection distributes over union: an element is in A and in at least one of B or C exactly when it lies in A \u2229 B or in A \u2229 C.'
+    },
+    {
+      statement: '(A \u222A B)\u2032 = A\u2032 \u2229 B\u2032',
+      law: 'De Morgan\u2019s law',
+      why: 'De Morgan\u2019s law: an element outside A \u222A B is in neither A nor B, so it belongs to A\u2032 \u2229 B\u2032.'
+    },
+    {
+      statement: '(A \u2229 B)\u2032 = A\u2032 \u222A B\u2032',
+      law: 'De Morgan\u2019s law',
+      why: 'De Morgan\u2019s law: an element fails to be in both A and B exactly when it is missing from A or missing from B.'
+    },
+    {
+      statement: 'A \u222A \u2205 = A',
+      law: 'identity law',
+      why: 'The empty set contributes no elements, so adding it to A leaves A unchanged.'
+    },
+    {
+      statement: 'A \u2229 U = A',
+      law: 'identity law',
+      why: 'Every element of A already lies in the universal set, so intersecting with U keeps exactly A.'
+    },
+    {
+      statement: 'A \u222A (A \u2229 B) = A',
+      law: 'absorption law',
+      why: 'A \u2229 B is entirely contained in A, so adding it to A adds nothing new.'
+    }
+  ];
+
+  const INVALID_IDENTITIES = [
+    'A \u2229 (B \u222A C) = (A \u2229 B) \u222A C',
+    'A \u222A (B \u2229 C) = (A \u222A B) \u2229 C',
+    '(A \u222A B)\u2032 = A\u2032 \u222A B\u2032',
+    '(A \u2229 B)\u2032 = A\u2032 \u2229 B\u2032',
+    'A \u2212 B = B \u2212 A',
+    'A \u222A \u2205 = \u2205',
+    'A \u2229 U = U',
+    'A \u222A (A \u2229 B) = B'
+  ];
+
+  /* --------------------------- QUESTION BUILDERS ------------------------ */
+  function subsetQuestion() {
+    const n = 3 + Math.floor(Math.random() * 3);
+    const A = sortSet(shuffle(UNIVERSE).slice(0, n));
+    const mode = pick(['subsets', 'proper', 'power']);
+    const total = 2 ** n;
+    const answer = mode === 'proper' ? total - 1 : total;
+    const prompt = mode === 'subsets'
+      ? 'How many subsets does set A have?'
+      : mode === 'proper'
+        ? 'How many proper subsets does set A have?'
+        : 'How many elements does the power set P(A) contain?';
+    const why = mode === 'proper'
+      ? `A has ${n} elements, so it has 2^${n} = ${total} subsets. Excluding A itself leaves ${total - 1} proper subsets.`
+      : mode === 'power'
+        ? `The power set P(A) is the set of all subsets of A. With ${n} elements, each either included or excluded, A has 2^${n} = ${total} subsets, so |P(A)| = ${total}.`
+        : `Each of the ${n} elements of A is either included in a subset or not, so there are 2^${n} = ${total} subsets in total.`;
+    return {
+      type: 'Subsets & power sets',
+      prompt,
+      context: `A = ${fmt(A)}`,
+      options: numberOptions(answer, 0),
+      why
+    };
+  }
+
+  function cartesianQuestion() {
+    const A = sortSet(shuffle(UNIVERSE).slice(0, 2 + Math.floor(Math.random() * 2)));
+    let B = sortSet(shuffle(UNIVERSE).slice(0, 2 + Math.floor(Math.random() * 2)));
+    let guard = 0;
+    while (B.every((v) => has(A, v)) && guard < 30) {
+      guard += 1;
+      B = sortSet(shuffle(UNIVERSE).slice(0, 2 + Math.floor(Math.random() * 2)));
+    }
+    const context = `A = ${fmt(A)}   \u00B7   B = ${fmt(B)}`;
+
+    if (Math.random() < 0.55) {
+      const answer = A.length * B.length;
+      return {
+        type: 'Cartesian product',
+        prompt: 'How many ordered pairs belong to A \u00D7 B?',
+        context,
+        options: numberOptions(answer, 1),
+        why: `A \u00D7 B is the set of all ordered pairs (a, b) with a \u2208 A and b \u2208 B, so it has |A| \u00B7 |B| = ${A.length} \u00B7 ${B.length} = ${answer} elements.`
+      };
+    }
+
+    const correct = [pick(A), pick(B)];
+    const universe = sortSet(A.concat(B));
+    const wrongPool = [];
+    universe.forEach((x) => {
+      universe.forEach((y) => {
+        if (!(has(A, x) && has(B, y))) wrongPool.push([x, y]);
+      });
+    });
+    const wrong = shuffle(wrongPool).slice(0, 3);
+    const options = shuffle([
+      { label: `(${correct[0]}, ${correct[1]})`, correct: true },
+      ...wrong.map((p) => ({ label: `(${p[0]}, ${p[1]})`, correct: false }))
+    ]);
+    return {
+      type: 'Cartesian product',
+      prompt: 'Which ordered pair belongs to A \u00D7 B?',
+      context,
+      options,
+      why: `A \u00D7 B contains exactly the ordered pairs whose first coordinate is in A and whose second coordinate is in B, such as (${correct[0]}, ${correct[1]}). Order matters, so (${correct[1]}, ${correct[0]}) is a different pair.`
+    };
+  }
+
+  function notationQuestion() {
+    const spec = pick(NOTATION_SPECS);
+    const correct = UNIVERSE.filter(spec.pred);
+    const candidates = NOTATION_SPECS.filter((s) => s !== spec).map((s) => UNIVERSE.filter(s.pred));
+    candidates.push(UNIVERSE.filter((v) => !spec.pred(v)));
+
+    const seen = new Set([keyOf(correct)]);
+    const wrong = [];
+    for (const candidate of shuffle(candidates)) {
+      const k = keyOf(candidate);
+      if (seen.has(k) || candidate.length === 0) continue;
+      seen.add(k);
+      wrong.push(candidate);
+      if (wrong.length === 3) break;
+    }
+
+    const options = shuffle([
+      { label: fmt(correct), correct: true },
+      ...wrong.map((s) => ({ label: fmt(s), correct: false }))
+    ]);
+    return {
+      type: 'Roster notation',
+      prompt: `Which roster form represents S = {x \u2208 U : ${spec.notation}}?`,
+      context: `U = ${fmt(UNIVERSE)}`,
+      options,
+      why: `Roster form lists every element of U that satisfies the condition. Here S = ${fmt(correct)}.`
+    };
+  }
+
+  function identityQuestion() {
+    const correct = pick(VALID_IDENTITIES);
+    const wrong = shuffle(INVALID_IDENTITIES).slice(0, 3);
+    const options = shuffle([
+      { label: correct.statement, correct: true },
+      ...wrong.map((statement) => ({ label: statement, correct: false }))
+    ]);
+    return {
+      type: 'Set identities',
+      prompt: 'Which identity holds for all sets A, B and C?',
+      options,
+      why: `${correct.statement} is the ${correct.law}. ${correct.why}`
+    };
+  }
+
   function operationQuestion() {
     let A = randomSet();
     let B = randomSet();
@@ -128,16 +320,16 @@
   }
 
   function buildRound() {
-    const tasks = shuffle(VENN_TASKS).slice(0, 3);
+    const task = pick(VENN_TASKS);
     const questions = [
       operationQuestion(),
       operationQuestion(),
       operationQuestion(),
-      operationQuestion(),
-      operationQuestion(),
-      vennQuestion(tasks[0]),
-      vennQuestion(tasks[1]),
-      vennQuestion(tasks[2])
+      subsetQuestion(),
+      cartesianQuestion(),
+      notationQuestion(),
+      identityQuestion(),
+      vennQuestion(task)
     ];
     return shuffle(questions);
   }
@@ -192,8 +384,8 @@
               </mask>
               <clipPath id="vennClipA"><circle cx="135" cy="120" r="82"/></clipPath>
               <linearGradient id="vennFill" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#8b5cf6" stop-opacity="0.75"/>
-                <stop offset="1" stop-color="#22d3ee" stop-opacity="0.65"/>
+                <stop offset="0" stop-color="#AACBE0" stop-opacity="0.95"/>
+                <stop offset="1" stop-color="#9FC4DA" stop-opacity="0.95"/>
               </linearGradient>
             </defs>
             <rect class="v-region" data-region="outside" width="320" height="240"/>

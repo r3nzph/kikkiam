@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Graph X — Discrete Math Arcade</title>
   <meta name="description" content="Graph X: a playable graph theory challenge covering vertices, edges, paths, cycles, connectivity and trees.">
-  <meta name="theme-color" content="#05060f">
+  <meta name="theme-color" content="#FAF9F6">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@600;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="game.css">
 </head>
-<body>
+<body class="game game--graphs">
   <header class="game-top">
     <a class="game-back" href="../index.html" data-back-arcade>
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -25,11 +25,29 @@
     <section class="launch" id="launch">
       <p class="kicker">Graph Theory</p>
       <h1>Graph X</h1>
-      <p class="launch-desc">Read the graph, then answer. Count vertices and edges, check degrees, trace paths, spot cycles and decide whether a graph is connected or a tree.</p>
+      <p class="launch-desc">Read the graph, then answer. Work with vertices, edges, degrees and adjacency, trace paths and cycles, and apply Euler and Hamiltonian criteria.</p>
+      <div class="launch-art" aria-hidden="true">
+        <svg viewBox="0 0 380 124" fill="none">
+          <path d="M84 52 140 30 196 62 250 34M140 30l16 66M196 62l-24 40M156 96l70 16M250 34l28 62M196 62l82 34" stroke="#A9C4B9" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="84" cy="52" r="13" fill="#FFFFFF" stroke="#7FAE9B" stroke-width="2"/>
+          <circle cx="140" cy="30" r="13" fill="#DCE9E4" stroke="#7FAE9B" stroke-width="2"/>
+          <circle cx="196" cy="62" r="13" fill="#FFFFFF" stroke="#7FAE9B" stroke-width="2"/>
+          <circle cx="250" cy="34" r="13" fill="#DCE9E4" stroke="#7FAE9B" stroke-width="2"/>
+          <circle cx="156" cy="96" r="13" fill="#FFFFFF" stroke="#7FAE9B" stroke-width="2"/>
+          <circle cx="226" cy="112" r="9" fill="#F5E5DC" stroke="#CBAF9F" stroke-width="1.8"/>
+          <circle cx="278" cy="96" r="13" fill="#DCE9E4" stroke="#7FAE9B" stroke-width="2"/>
+          <circle cx="330" cy="62" r="9" fill="#FFFFFF" stroke="#B7CBC3" stroke-width="1.8"/>
+          <text x="84" y="56" text-anchor="middle" font-family="Poppins, sans-serif" font-size="10" font-weight="600" fill="#5C7B6E">A</text>
+          <text x="140" y="34" text-anchor="middle" font-family="Poppins, sans-serif" font-size="10" font-weight="600" fill="#5C7B6E">B</text>
+          <text x="196" y="66" text-anchor="middle" font-family="Poppins, sans-serif" font-size="10" font-weight="600" fill="#5C7B6E">C</text>
+          <text x="250" y="38" text-anchor="middle" font-family="Poppins, sans-serif" font-size="10" font-weight="600" fill="#5C7B6E">D</text>
+          <text x="156" y="100" text-anchor="middle" font-family="Poppins, sans-serif" font-size="10" font-weight="600" fill="#5C7B6E">E</text>
+        </svg>
+      </div>
       <ul class="launch-list">
-        <li>Vertices, edges and vertex degree</li>
-        <li>Shortest paths and cycles</li>
-        <li>Connectivity and the definition of a tree</li>
+        <li>Vertices, edges, degrees and adjacent vertices</li>
+        <li>Paths, cycles, connectivity, directed, simple and complete graphs</li>
+        <li>Euler and Hamiltonian paths and circuits, plus adjacency-matrix entries</li>
       </ul>
       <div class="launch-actions">
         <button class="gbtn gbtn-primary" id="startGame" type="button">

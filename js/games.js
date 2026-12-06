@@ -3,104 +3,104 @@
    --------------------------------------------------------------------------
    Single source of truth for the library. To add a game later:
    1. Fill in the fields below (id, title, category, description, difficulty,
-      gameUrl, embedAllowed, instructions...).
+      player, gameUrl, instructions...).
    2. Set `locked: false` and add `cover` art.
    3. Add `filterGroup` to one of: logic | sets | graphs | soon.
 
-   The three live games are original, fully playable games built into this
-   site (games/*.html). They need no network, account or install. The covers
-   are original illustration, NOT screenshots.
+   Every live game plays inside the arcade — nothing opens a new tab.
+   `player` decides how the modal fills its stage:
+     'local' — an original game rendered directly in the page (js/logic-master.js)
+     'embed' — the publisher's own page loaded into the modal iframe
+   Covers are original pastel illustrations, NOT screenshots of linked sites.
    ========================================================================== */
 
 const GAMES = [
   {
     id: 1,
     slug: 'logic-master',
-    title: 'Logic Master',
-    category: 'Mathematical Logic',
+    title: 'LOGIC MASTER',
+    category: 'Logical Reasoning',
     filterGroup: 'logic',
-    description: 'Challenge your mind with logical reasoning, propositions, truth values, and problem-solving puzzles.',
-    longDescription: 'A ten-question logic round: evaluate propositions built with AND, OR, NOT and IMPLICATION, complete truth-table cells, and judge inferences and equivalences. Every answer comes with a short explanation, so a mistake teaches the rule behind it.',
-    difficulty: 'Medium',
+    description: 'Challenge your thinking through interactive brain puzzles, problem-solving activities, and logical reasoning challenges.',
+    longDescription: 'Challenge your thinking through interactive brain puzzles, problem-solving activities, and logical reasoning challenges.',
+    difficulty: 'Intermediate',
     level: 2,
-    gameUrl: 'games/logic-master.html',
-    embedAllowed: true,
-    builtIn: true,
-    cover: 'assets/covers/logic-master.jpg',
+    tint: 'lavender',
+    player: 'local',
+    cover: 'assets/covers/logic-master-pastel.jpg',
     source: {
-      name: 'Built into the arcade',
+      name: 'Original',
       author: '',
-      note: 'Original game',
-      url: 'games/logic-master.html'
+      note: 'Built for this arcade'
     },
-    tags: ['Propositions', 'Truth tables', 'Connectives'],
+    tags: ['Propositions', 'Truth tables', 'Deduction puzzles'],
     instructions: [
-      'Press Start game to begin a ten-question round.',
-      'Answer truth-value, truth-table, inference and equivalence questions — feedback explains each one.',
-      'Use Next question to advance; your score updates in the top bar.'
+      'Press Play now and a ten-question round starts in this window — no new tab, no loading another site.',
+      'Judge propositions, evaluate AND / OR / NOT expressions, complete truth-table cells, test arguments and solve pattern and deduction puzzles.',
+      'Every answer is marked immediately and explained. Read the rule, then use Back to arcade when you are done.'
     ],
-    skills: ['Read and combine propositions', 'Apply AND / OR / NOT / IMPLICATION', 'Complete truth tables and spot valid inferences'],
-    note: 'Runs inside the arcade · original game',
+    skills: ['Evaluate compound propositions', 'Read truth tables', 'Test arguments for validity', 'Solve pattern and deduction puzzles'],
+    note: 'Plays inside the arcade · 10 questions per round',
     locked: false
   },
   {
     id: 2,
     slug: 'setify',
-    title: 'Setify',
+    title: 'SETIFY',
     category: 'Set Theory',
     filterGroup: 'sets',
-    description: 'Explore the world of sets through unions, intersections, complements, subsets, and Venn diagram challenges.',
-    longDescription: 'Eight challenges that mix calculation with drawing. Compute unions, intersections, differences and complements against a universe, then shade a live two-set Venn diagram to match targets such as A − B, (A ∪ B)′ and A ∪ B′. Wrong shadings are corrected on the diagram.',
-    difficulty: 'Easy to Medium',
+    description: 'Explore set theory through interactive Venn diagrams. Practice union, intersection, complement, and set notation using the Venn Diagram Calculator.',
+    longDescription: 'Explore set theory through interactive Venn diagrams. Practice union, intersection, complement, and set notation using the Venn Diagram Calculator.',
+    difficulty: 'Foundational',
     level: 1,
-    gameUrl: 'games/setify.html',
-    embedAllowed: true,
-    builtIn: true,
-    cover: 'assets/covers/setify.jpg',
+    tint: 'blue',
+    gameUrl: 'https://www.statpowers.com/venn.html',
+    player: 'embed',
+    cover: 'assets/covers/setify-pastel.jpg',
     source: {
-      name: 'Built into the arcade',
+      name: 'StatPowers',
       author: '',
-      note: 'Original game',
-      url: 'games/setify.html'
+      note: 'External tool',
+      url: 'https://www.statpowers.com/venn.html'
     },
-    tags: ['Unions', 'Intersections', 'Venn diagrams'],
+    tags: ['Venn diagrams', 'Set operations', 'Set notation'],
     instructions: [
-      'Press Start game to begin eight set-theory challenges.',
-      'For operation questions, choose the set that equals A ∪ B, A ∩ B, A − B or A′.',
-      'For Venn challenges, click regions to shade exactly the target set, then press Check shading.'
+      'Press Play now and the Venn Diagram Calculator loads inside this window.',
+      'Build Venn diagrams and use them to practise union, intersection, complement and set notation.',
+      'Use Back to arcade in the top bar to return to the library.'
     ],
-    skills: ['Translate set notation into regions', 'Compute unions, intersections and differences', 'Work confidently with complements'],
-    note: 'Runs inside the arcade · original game',
+    skills: ['Read and write set notation', 'Practise union, intersection and complement', 'Interpret Venn diagram regions'],
+    note: 'Plays inside the arcade · Venn Diagram Calculator by StatPowers',
     locked: false
   },
   {
     id: 3,
     slug: 'graph-x',
-    title: 'Graph X',
-    category: 'Graph Theory',
+    title: 'GRAPH X',
+    category: 'Coordinate Geometry and Graphing',
     filterGroup: 'graphs',
-    description: 'Test your knowledge of vertices, edges, paths, cycles, and graph connections through interactive challenges.',
-    longDescription: 'Ten questions on six different drawn graphs. Count vertices and edges, read the degree of a highlighted vertex, find shortest paths, detect cycles, and decide whether a graph is connected or is a tree. Every answer is derived from the graph you see.',
-    difficulty: 'Medium to Hard',
-    level: 3,
-    gameUrl: 'games/graph-x.html',
-    embedAllowed: true,
-    builtIn: true,
-    cover: 'assets/covers/graph-x.jpg',
+    description: "Practice plotting points and identifying coordinates on the Cartesian coordinate plane through an interactive graphing game.",
+    longDescription: "Practice plotting points and identifying coordinates on the Cartesian coordinate plane through an interactive graphing game.",
+    difficulty: 'Foundational',
+    level: 1,
+    tint: 'sage',
+    gameUrl: 'https://toytheater.com/popcorn/',
+    player: 'embed',
+    cover: 'assets/covers/graph-x-pastel.jpg',
     source: {
-      name: 'Built into the arcade',
+      name: 'Toy Theater',
       author: '',
-      note: 'Original game',
-      url: 'games/graph-x.html'
+      note: 'External game',
+      url: 'https://toytheater.com/popcorn/'
     },
-    tags: ['Vertices', 'Paths & cycles', 'Connectivity'],
+    tags: ['Coordinate plane', 'Plotting points', 'Ordered pairs'],
     instructions: [
-      'Press Start game to begin a ten-question graph round.',
-      'Read the displayed graph, then choose the vertex count, edge count, degree or path length.',
-      'Answer connectivity, cycle and tree questions, and use the explanation to check your reasoning.'
+      'Press Play now and Popcorn loads inside this window.',
+      'Plot points and identify coordinates on the Cartesian coordinate plane.',
+      'Use Back to arcade in the top bar to return to the library.'
     ],
-    skills: ['Reason about vertices, edges and degree', 'Trace shortest paths and detect cycles', 'Test connectivity and recognise trees'],
-    note: 'Runs inside the arcade · original game',
+    skills: ['Plot points on the coordinate plane', 'Identify x- and y-coordinates', 'Work with ordered pairs'],
+    note: 'Plays inside the arcade · Popcorn by Toy Theater · coordinate-plane graphing',
     locked: false
   },
 
@@ -122,12 +122,12 @@ const GAMES = [
   },
   {
     id: 7, slug: 'recurrence', title: 'Recurrence', category: 'Sequences & Series', filterGroup: 'soon',
-    description: 'Find the rule that writes the next term before you do.',
+    description: 'Recurrence relations: define each term of a sequence from the previous ones.',
     difficulty: 'Coming soon', level: 2, glyph: '\u21bb', hue: 210, locked: true
   },
   {
     id: 8, slug: 'treehouse', title: 'Treehouse', category: 'Trees & Traversal', filterGroup: 'soon',
-    description: 'Roots, leaves and the gentle art of walking a tree.',
+    description: 'Rooted trees, leaves and the standard traversal orders.',
     difficulty: 'Coming soon', level: 2, glyph: '\u22a2', hue: 160, locked: true
   },
   {
@@ -137,7 +137,7 @@ const GAMES = [
   },
   {
     id: 10, slug: 'matrix', title: 'Matrix', category: 'Relations & Matrices', filterGroup: 'soon',
-    description: 'Grids of numbers with a surprising amount of power.',
+    description: 'Represent relations and graphs as matrices, and compute with them.',
     difficulty: 'Coming soon', level: 3, glyph: '\u25a6', hue: 248, locked: true
   },
   {
@@ -146,23 +146,23 @@ const GAMES = [
     difficulty: 'Coming soon', level: 3, glyph: '\u22a8', hue: 195, locked: true
   },
   {
-    id: 12, slug: 'hash-hunter', title: 'Hash Hunter', category: 'Functions & Relations', filterGroup: 'soon',
-    description: 'Map inputs to outputs and crack the hash before the clock does.',
-    difficulty: 'Coming soon', level: 2, glyph: '#', hue: 225, locked: true
+    id: 12, slug: 'function-match', title: 'Function Match', category: 'Functions & Relations', filterGroup: 'soon',
+    description: 'Injective, surjective and bijective functions, composition and inverse mappings.',
+    difficulty: 'Coming soon', level: 2, glyph: '\u0192', hue: 225, locked: true
   },
   {
     id: 13, slug: 'prime-time', title: 'Prime Time', category: 'Number Theory', filterGroup: 'soon',
-    description: 'Primes, factors and the hunt for the next big one.',
+    description: 'Primes, divisibility and the fundamental theorem of arithmetic.',
     difficulty: 'Coming soon', level: 2, glyph: '\u2119', hue: 310, locked: true
   },
   {
     id: 14, slug: 'crypto-key', title: 'Crypto Key', category: 'Number Theory', filterGroup: 'soon',
-    description: 'Modular exponents and secrets hidden in plain sight.',
+    description: 'Modular exponentiation and the number theory behind public-key ciphers.',
     difficulty: 'Coming soon', level: 3, glyph: '\u26bf', hue: 180, locked: true
   },
   {
-    id: 15, slug: 'game-of-life', title: 'Game of Life', category: 'Cellular Automata', filterGroup: 'soon',
-    description: 'Three rules, infinite worlds, one very stubborn glider.',
+    id: 15, slug: 'graph-coloring', title: 'Chromatic', category: 'Graph Coloring', filterGroup: 'soon',
+    description: 'Colour the vertices so no edge joins two vertices of the same colour.',
     difficulty: 'Coming soon', level: 3, glyph: '\u25c8', hue: 265, locked: true
   }
 ];

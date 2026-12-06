@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Setify — Discrete Math Arcade</title>
   <meta name="description" content="Setify: a playable set theory challenge covering unions, intersections, differences, complements and Venn diagrams.">
-  <meta name="theme-color" content="#05060f">
+  <meta name="theme-color" content="#FAF9F6">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@600;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="game.css">
 </head>
-<body>
+<body class="game game--sets">
   <header class="game-top">
     <a class="game-back" href="../index.html" data-back-arcade>
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -25,11 +25,27 @@
     <section class="launch" id="launch">
       <p class="kicker">Set Theory</p>
       <h1>Setify</h1>
-      <p class="launch-desc">Work with union, intersection, difference and complement — then paint real Venn diagrams to match a target set.</p>
+      <p class="launch-desc">Work with roster form, subsets, power sets, Cartesian products and the standard set operations — then shade a Venn diagram to match a target set.</p>
+      <div class="launch-art" aria-hidden="true">
+        <svg viewBox="0 0 380 124" fill="none">
+          <circle cx="158" cy="62" r="40" fill="#DCEAF5" stroke="#8FAEC2" stroke-width="2"/>
+          <circle cx="204" cy="62" r="40" fill="#DFDDF5" fill-opacity=".8" stroke="#A5A1C4" stroke-width="2"/>
+          <circle cx="181" cy="62" r="4" fill="#7C9CB0"/>
+          <circle cx="148" cy="48" r="3" fill="#8FAEC2"/>
+          <circle cx="215" cy="78" r="3" fill="#A5A1C4"/>
+          <text x="118" y="36" font-family="Poppins, sans-serif" font-size="14" font-weight="600" fill="#6C8CA1">A</text>
+          <text x="234" y="36" font-family="Poppins, sans-serif" font-size="14" font-weight="600" fill="#8A86B0">B</text>
+          <rect x="282" y="34" width="70" height="26" rx="13" fill="#FFFFFF" stroke="#D4DFE6"/>
+          <text x="317" y="51" text-anchor="middle" font-family="Poppins, sans-serif" font-size="12" font-weight="600" fill="#557690">A &#8746; B</text>
+          <rect x="282" y="70" width="70" height="26" rx="13" fill="#DCEAF5" stroke="#B7CDDB"/>
+          <text x="317" y="87" text-anchor="middle" font-family="Poppins, sans-serif" font-size="12" font-weight="600" fill="#4E6C80">A &#8745; B</text>
+          <text x="34" y="72" font-family="Poppins, sans-serif" font-size="18" font-weight="600" fill="#A9C3D3">U</text>
+        </svg>
+      </div>
       <ul class="launch-list">
-        <li>Compute set operations against a given universe</li>
-        <li>Shade the exact regions of a two-set Venn diagram</li>
-        <li>Build a reliable feel for set notation and complements</li>
+        <li>Compute unions, intersections, differences and complements against a universe</li>
+        <li>Count subsets and power sets, and work with Cartesian products</li>
+        <li>Apply set identities and shade the exact regions of a two-set Venn diagram</li>
       </ul>
       <div class="launch-actions">
         <button class="gbtn gbtn-primary" id="startGame" type="button">

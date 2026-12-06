@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Logic Master — Discrete Math Arcade</title>
   <meta name="description" content="Logic Master: a playable mathematical logic challenge covering propositions, AND / OR / NOT / IMPLICATION and truth tables.">
-  <meta name="theme-color" content="#05060f">
+  <meta name="theme-color" content="#FAF9F6">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@600;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="game.css">
 </head>
-<body>
+<body class="game game--logic">
   <header class="game-top">
     <a class="game-back" href="../index.html" data-back-arcade>
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -26,11 +26,32 @@
     <section class="launch" id="launch">
       <p class="kicker">Mathematical Logic</p>
       <h1>Logic Master</h1>
-      <p class="launch-desc">Ten questions on propositions, connectives and truth tables. Read each statement carefully, pick the answer, and learn why it is right.</p>
+      <p class="launch-desc">Ten questions on propositions, truth values, connectives and truth tables. Judge equivalences and argument forms, then read the rule behind every answer.</p>
+      <div class="launch-art" aria-hidden="true">
+        <svg viewBox="0 0 380 124" fill="none">
+          <rect x="20" y="18" width="96" height="88" rx="16" fill="#FFFFFF" stroke="#C9C6E0"/>
+          <path d="M20 48h96M20 76h96M52 18v88" stroke="#E4E1F1" stroke-width="1.6"/>
+          <text x="36" y="39" font-family="Poppins, sans-serif" font-size="11" font-weight="600" fill="#7C789F">P</text>
+          <text x="68" y="39" font-family="Poppins, sans-serif" font-size="11" font-weight="600" fill="#7C789F">Q</text>
+          <text x="36" y="67" font-family="Poppins, sans-serif" font-size="11" font-weight="600" fill="#55525F">T</text>
+          <text x="68" y="67" font-family="Poppins, sans-serif" font-size="11" font-weight="600" fill="#55525F">T</text>
+          <text x="36" y="95" font-family="Poppins, sans-serif" font-size="11" font-weight="600" fill="#55525F">T</text>
+          <text x="68" y="95" font-family="Poppins, sans-serif" font-size="11" font-weight="600" fill="#55525F">F</text>
+          <circle cx="190" cy="62" r="30" fill="#FFFFFF" stroke="#C9C6E0"/>
+          <text x="190" y="70" text-anchor="middle" font-family="Poppins, sans-serif" font-size="19" font-weight="600" fill="#55517E">&#8743;</text>
+          <path d="M222 62h30" stroke="#B9B5D0" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="270" cy="42" r="14" fill="#DCE9E4" stroke="#8FB4A4" stroke-width="1.8"/>
+          <circle cx="302" cy="76" r="14" fill="#FFFFFF" stroke="#B9B5D0" stroke-width="1.8"/>
+          <circle cx="270" cy="88" r="9" fill="#F5E5DC" stroke="#D2B7A8" stroke-width="1.6"/>
+          <path d="M282 50l12 16M282 79l-3 4" stroke="#B9B5D0" stroke-width="2"/>
+          <text x="342" y="52" font-family="Poppins, sans-serif" font-size="20" font-weight="600" fill="#B5B1C9">&#8704;</text>
+          <text x="342" y="86" font-family="Poppins, sans-serif" font-size="16" font-weight="600" fill="#B8CBC4">&#8712;</text>
+        </svg>
+      </div>
       <ul class="launch-list">
-        <li>Evaluate propositions built with AND, OR, NOT and IMPLICATION</li>
-        <li>Complete truth-table cells for compound statements</li>
-        <li>Spot valid inferences, fallacies and logical equivalences</li>
+        <li>Evaluate propositions built with AND, OR, NOT, IMPLICATION and BICONDITIONAL</li>
+        <li>Complete truth tables and classify tautologies, contradictions and contingencies</li>
+        <li>Test logical equivalences and decide whether an argument is valid</li>
       </ul>
       <div class="launch-actions">
         <button class="gbtn gbtn-primary" id="startGame" type="button">
