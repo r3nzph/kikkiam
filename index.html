@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discrete Math Arcade — Level Up Your Logic</title>
+  <meta name="description" content="Discrete Math Arcade turns logic, set theory and graph theory into playable challenges. Three games live now, twelve more on the way.">
+  <meta name="theme-color" content="#05060f">
+  <meta property="og:title" content="Discrete Math Arcade — Level Up Your Logic">
+  <meta property="og:description" content="Think smarter. Solve puzzles. Master Discrete Mathematics.">
+  <meta property="og:type" content="website">
+
+  <!-- Inline SVG favicon: neon diamond mark -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23080918'/%3E%3Cpath d='M32 8 56 32 32 56 8 32Z' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='url(%23g)'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Initial page loader (removed by app.js once the page is ready) -->
+  <div class="page-loader" id="pageLoader" aria-hidden="true">
+    <div class="loader-mark">
+      <svg viewBox="0 0 64 64" fill="none"><path d="M32 6 58 32 32 58 6 32Z" stroke="url(#loaderGrad)" stroke-width="2.5"/><circle cx="32" cy="32" r="5" fill="url(#loaderGrad)"/><defs><linearGradient id="loaderGrad" x1="6" y1="6" x2="58" y2="58"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs></svg>
+    </div>
+    <p class="loader-text">BOOTING ARCADE<span class="loader-dots"><i></i><i></i><i></i></span></p>
+  </div>
+
+  <!-- ================= HEADER ================= -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="#home" aria-label="Discrete Math Arcade — back to top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none"><path d="M20 3 37 20 20 37 3 20Z" stroke="url(#brandGrad)" stroke-width="2"/><path d="M20 11 29 20 20 29 11 20Z" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/><circle cx="20" cy="20" r="3" fill="url(#brandGrad)"/><defs><linearGradient id="brandGrad" x1="3" y1="3" x2="37" y2="37"><stop stop-color="#c4b5fd"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs></svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-top">DISCRETE MATH</span>
+          <span class="brand-bottom">ARCADE</span>
+        </span>
+      </a>
+
+      <nav class="primary-nav" id="primaryNav" aria-label="Primary navigation">
+        <a class="nav-link is-active" href="#home">Home</a>
+        <a class="nav-link" href="#games">Games</a>
+        <a class="nav-link" href="#about">About</a>
+        <a class="nav-link" href="#how">How to Play</a>
+        <a class="nav-cta btn btn-primary btn-small" href="#games">Explore games</a>
+      </nav>
+
+      <div class="header-actions">
+        <span class="live-pill"><span class="dot" aria-hidden="true"></span>3/15 LIVE</span>
+        <a href="#games" class="btn btn-primary btn-small header-cta">Play now</a>
+        <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="primaryNav" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="home">
+      <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow-a" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow-b" aria-hidden="true"></div>
+
+      <!-- Decorative floating mathematical symbols -->
+      <div class="floating-symbols" aria-hidden="true">
+        <span class="fsym s1">&#8704;</span>
+        <span class="fsym s2">&#8712;</span>
+        <span class="fsym s3">&#8746;</span>
+        <span class="fsym s4">&#8745;</span>
+        <span class="fsym s5">&#8838;</span>
+        <span class="fsym s6">&#8709;</span>
+        <span class="fsym s7">&#172;</span>
+        <span class="fsym s8">&#8853;</span>
+        <span class="fsym s9">&#8734;</span>
+      </div>
+
+      <!-- Slow-floating geometric outlines -->
+      <div class="geo-shapes" aria-hidden="true">
+        <span class="geo g1"></span>
+        <span class="geo g2"></span>
+        <span class="geo g3"></span>
+      </div>
+
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow hero-eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Season 01 · 3 games live</p>
+          <h1 class="hero-title">Level up<br>your <span class="grad-text">logic.</span></h1>
+          <p class="hero-subtitle">Think smarter. Solve puzzles. Master Discrete Mathematics.</p>
+          <p class="hero-description">Welcome to Discrete Math Arcade — your ultimate destination for turning mathematical concepts into exciting challenges.</p>
+
+          <div class="hero-actions">
+            <a href="#games" class="btn btn-primary btn-lg">
+              Explore games
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a href="#how" class="btn btn-ghost btn-lg">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+              How it works
+            </a>
+          </div>
+
+          <ul class="hero-meta">
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>No downloads</li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>No sign-up</li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>Free to play</li>
+          </ul>
+        </div>
+
+        <!-- Live library panel: rendered from js/games.js -->
+        <aside class="hero-deck" aria-label="Live game library">
+          <div class="deck-glow" aria-hidden="true"></div>
+          <div class="deck-top">
+            <span class="deck-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="deck-label">Arcade // live library</span>
+            <span class="deck-season">S01</span>
+          </div>
+          <div class="deck-list" id="heroDeck"></div>
+          <div class="deck-foot">
+            <div class="deck-progress-head">
+              <span>Unlocked</span>
+              <span><strong id="deckCount">3</strong> / 15</span>
+            </div>
+            <div class="progress"><span class="progress-fill" data-progress="20"></span></div>
+            <p class="deck-note"><span class="dot" aria-hidden="true"></span>12 more games in development</p>
+          </div>
+        </aside>
+      </div>
+
+      <a href="#games" class="scroll-cue" aria-label="Scroll to game library">
+        <span>Scroll to play</span>
+        <svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="1" width="12" height="20" rx="6"/><path d="M7 5v4" stroke-linecap="round"/></svg>
+      </a>
+    </section>
+
+    <!-- Topic ticker -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Mathematical logic</span><i>&#9670;</i><span>Set theory</span><i>&#9670;</i><span>Graph theory</span><i>&#9670;</i><span>Combinatorics</span><i>&#9670;</i><span>Number theory</span><i>&#9670;</i><span>Boolean algebra</span><i>&#9670;</i><span>Proof techniques</span><i>&#9670;</i>
+        <span>Mathematical logic</span><i>&#9670;</i><span>Set theory</span><i>&#9670;</i><span>Graph theory</span><i>&#9670;</i><span>Combinatorics</span><i>&#9670;</i><span>Number theory</span><i>&#9670;</i><span>Boolean algebra</span><i>&#9670;</i><span>Proof techniques</span><i>&#9670;</i>
+      </div>
+    </div>
+
+    <!-- ================= GAME LIBRARY ================= -->
+    <section class="section library" id="games">
+      <div class="section-glow" aria-hidden="true"></div>
+      <div class="container">
+        <div class="section-head library-head reveal">
+          <div>
+            <p class="eyebrow">The library</p>
+            <h2 class="section-title">Choose your<br><span class="grad-text">challenge.</span></h2>
+          </div>
+          <div class="availability-card">
+            <div class="availability-numbers">
+              <span class="availability-live">3</span>
+              <span class="availability-total">/ 15</span>
+            </div>
+            <div class="availability-label">Games available</div>
+            <div class="progress"><span class="progress-fill" data-progress="20"></span></div>
+            <p class="availability-note">12 locked · more coming</p>
+          </div>
+        </div>
+
+        <div class="library-toolbar reveal">
+          <div class="search-field">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4" stroke-linecap="round"/></svg>
+            <input type="search" id="gameSearch" placeholder="Search games or topics…" aria-label="Search games or topics" autocomplete="off" spellcheck="false">
+            <button class="search-clear" id="searchClear" type="button" aria-label="Clear search" hidden>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke-linecap="round"/></svg>
+            </button>
+            <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          </div>
+
+          <div class="filter-chips" role="group" aria-label="Filter games by category">
+            <button class="chip is-active" data-filter="all" aria-pressed="true">All games <span class="chip-count">15</span></button>
+            <button class="chip" data-filter="logic" aria-pressed="false">Logic <span class="chip-count">1</span></button>
+            <button class="chip" data-filter="sets" aria-pressed="false">Set theory <span class="chip-count">1</span></button>
+            <button class="chip" data-filter="graphs" aria-pressed="false">Graph theory <span class="chip-count">1</span></button>
+            <button class="chip" data-filter="soon" aria-pressed="false">Coming soon <span class="chip-count">12</span></button>
+          </div>
+        </div>
+
+        <div class="library-meta reveal">
+          <p id="resultsText" role="status" aria-live="polite">Showing all 15 games</p>
+          <p class="library-meta-hint">3 playable <span aria-hidden="true">·</span> 12 locked</p>
+        </div>
+
+        <div class="game-grid" id="gameGrid"><!-- cards rendered by app.js --></div>
+
+        <div class="empty-state" id="emptyState" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4" stroke-linecap="round"/></svg>
+          </div>
+          <h3>No games found</h3>
+          <p>We couldn't match that search. Try a different keyword or reset the filters.</p>
+          <button class="btn btn-ghost btn-small" id="resetFilters">Reset filters</button>
+        </div>
+
+        <p class="library-disclaimer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01" stroke-linecap="round"/></svg>
+          Every playable game is a real, original browser game built into the arcade — no installs, no accounts, no dead links.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= WHY PLAY ================= -->
+    <section class="section why" id="why">
+      <div class="container">
+        <div class="section-head center reveal">
+          <p class="eyebrow">The arcade advantage</p>
+          <h2 class="section-title">Why play <span class="grad-text">with us?</span></h2>
+          <p class="section-lead">Theory sticks when you have to use it. Every game is a small, focused challenge built around a real Discrete Mathematics idea.</p>
+        </div>
+
+        <div class="why-grid">
+          <article class="why-card reveal">
+            <span class="why-index" aria-hidden="true">01</span>
+            <div class="why-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 4 27 10v12l-11 6-11-6V10l11-6Z" stroke-linejoin="round"/><path d="M16 16v12M16 16l11-6M16 16 5 10" stroke-linejoin="round" opacity=".5"/></svg>
+            </div>
+            <h3>Learn through play</h3>
+            <p>Skip the wall of definitions. Meet concepts as mechanics you can poke, break and eventually master.</p>
+            <span class="why-tag">Concept-first</span>
+          </article>
+
+          <article class="why-card reveal">
+            <span class="why-index" aria-hidden="true">02</span>
+            <div class="why-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 3v6M16 23v6M3 16h6M23 16h6M7 7l4 4M21 21l4 4M25 7l-4 4M11 21l-4 4" stroke-linecap="round"/><circle cx="16" cy="16" r="5"/></svg>
+            </div>
+            <h3>Think critically</h3>
+            <p>Every puzzle asks for a reason, not a guess. Build proofs, spot patterns and learn to argue precisely.</p>
+            <span class="why-tag">Reasoning</span>
+          </article>
+
+          <article class="why-card reveal">
+            <span class="why-index" aria-hidden="true">03</span>
+            <div class="why-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 5h14v9a7 7 0 0 1-14 0V5Z"/><path d="M9 8H5v2a5 5 0 0 0 5 5M23 8h4v2a5 5 0 0 1-5 5M16 21v5M11 28h10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>Have fun learning</h3>
+            <p>Short sessions, clear goals and that one-more-round pull. The exam prep happens while you're enjoying yourself.</p>
+            <span class="why-tag">Zero grind</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ABOUT ================= -->
+    <section class="section about" id="about">
+      <div class="about-glow" aria-hidden="true"></div>
+      <div class="container about-inner">
+        <div class="about-copy reveal">
+          <p class="eyebrow">About the arcade</p>
+          <h2 class="section-title">More than<br>just a <span class="grad-text">game.</span></h2>
+          <p class="about-description">Discrete Mathematics doesn't have to be boring. Our mission is to make learning mathematical concepts more engaging through interactive games and challenges.</p>
+          <p class="about-secondary">Discrete Math Arcade collects the best free, browser-playable games for logic, sets and graphs into one neon dashboard — so you can go from a lecture slide to actually doing the maths in two clicks.</p>
+
+          <div class="about-stats">
+            <div class="stat"><strong>3</strong><span>Games live</span></div>
+            <div class="stat"><strong>15</strong><span>Planned total</span></div>
+            <div class="stat"><strong>0</strong><span>Cost to play</span></div>
+          </div>
+
+          <a href="#games" class="btn btn-primary">Explore the library
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+
+        <div class="syllabus-card reveal" aria-label="Syllabus coverage">
+          <div class="syllabus-orbit" aria-hidden="true"><span></span><span></span></div>
+          <div class="syllabus-head">
+            <span class="mono-label">SYLLABUS.SYS</span>
+            <span class="syllabus-status"><span class="dot" aria-hidden="true"></span>online</span>
+          </div>
+          <p class="syllabus-formula">&forall;x &isin; Students : <span>can(x, loveMath)</span></p>
+          <div class="syllabus-list">
+            <div class="syllabus-row">
+              <div><span class="syllabus-name">Mathematical logic</span><span class="syllabus-state ready">Playable</span></div>
+              <div class="syllabus-bar"><span style="--w:100%"></span></div>
+            </div>
+            <div class="syllabus-row">
+              <div><span class="syllabus-name">Set theory</span><span class="syllabus-state ready">Playable</span></div>
+              <div class="syllabus-bar"><span style="--w:100%"></span></div>
+            </div>
+            <div class="syllabus-row">
+              <div><span class="syllabus-name">Graph theory</span><span class="syllabus-state ready">Playable</span></div>
+              <div class="syllabus-bar"><span style="--w:100%"></span></div>
+            </div>
+            <div class="syllabus-row">
+              <div><span class="syllabus-name">Combinatorics</span><span class="syllabus-state">In progress</span></div>
+              <div class="syllabus-bar"><span style="--w:36%"></span></div>
+            </div>
+            <div class="syllabus-row">
+              <div><span class="syllabus-name">Number theory</span><span class="syllabus-state">In progress</span></div>
+              <div class="syllabus-bar"><span style="--w:24%"></span></div>
+            </div>
+            <div class="syllabus-row">
+              <div><span class="syllabus-name">Proof &amp; automata</span><span class="syllabus-state">Queued</span></div>
+              <div class="syllabus-bar"><span style="--w:10%"></span></div>
+            </div>
+          </div>
+          <div class="syllabus-foot">
+            <span>Season 01</span>
+            <span>12 modules queued</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= HOW TO PLAY ================= -->
+    <section class="section how" id="how">
+      <div class="container">
+        <div class="section-head center reveal">
+          <p class="eyebrow">How to play</p>
+          <h2 class="section-title">From click to <span class="grad-text">Q.E.D.</span></h2>
+          <p class="section-lead">No installs, no accounts. Pick a game, launch it, and start building intuition.</p>
+        </div>
+
+        <div class="steps">
+          <article class="step reveal">
+            <div class="step-top"><span class="step-number">01</span><span class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="5" width="24" height="22" rx="4"/><path d="M4 11h24M10 17h6M10 21h9" stroke-linecap="round"/></svg>
+            </span></div>
+            <h3>Pick a game</h3>
+            <p>Search the library or filter by topic. Only live games have a PLAY NOW button; locked cards show what's coming next.</p>
+          </article>
+
+          <article class="step reveal">
+            <div class="step-top"><span class="step-number">02</span><span class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="16" cy="16" r="12"/><path d="M13 11.5v9l7.5-4.5-7.5-4.5Z" stroke-linejoin="round"/></svg>
+            </span></div>
+            <h3>Launch &amp; play</h3>
+            <p>Read the quick briefing, then start the game. It opens on its creator's site in a new tab — or inside the arcade when the game allows it.</p>
+          </article>
+
+          <article class="step reveal">
+            <div class="step-top"><span class="step-number">03</span><span class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 25V14M16 25V7M25 25v-7" stroke-linecap="round"/><path d="M4 28h24" stroke-linecap="round"/></svg>
+            </span></div>
+            <h3>Beat your best</h3>
+            <p>Replay at a higher difficulty, chase a clean solution, and come back for the twelve games still in the pipeline.</p>
+          </article>
+        </div>
+
+        <div class="how-cta reveal">
+          <p>Three games are live right now. Your move.</p>
+          <a href="#games" class="btn btn-primary">Choose your game
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="#home" aria-label="Discrete Math Arcade home">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 40 40" fill="none"><path d="M20 3 37 20 20 37 3 20Z" stroke="url(#brandGrad2)" stroke-width="2"/><path d="M20 11 29 20 20 29 11 20Z" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/><circle cx="20" cy="20" r="3" fill="url(#brandGrad2)"/><defs><linearGradient id="brandGrad2" x1="3" y1="3" x2="37" y2="37"><stop stop-color="#c4b5fd"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs></svg>
+            </span>
+            <span class="brand-text"><span class="brand-top">DISCRETE MATH</span><span class="brand-bottom">ARCADE</span></span>
+          </a>
+          <p>Turning Discrete Mathematics into challenges worth replaying. Free, browser-first and built for students.</p>
+          <span class="live-pill footer-pill"><span class="dot" aria-hidden="true"></span>3 / 15 games live</span>
+        </div>
+
+        <nav class="footer-col" aria-label="Playable games">
+          <h3>Playable now</h3>
+          <button class="footer-link" data-open-game="1">Logic Master</button>
+          <button class="footer-link" data-open-game="2">Setify</button>
+          <button class="footer-link" data-open-game="3">Graph X</button>
+        </nav>
+
+        <nav class="footer-col" aria-label="Site sections">
+          <h3>Explore</h3>
+          <a class="footer-link" href="#home">Home</a>
+          <a class="footer-link" href="#why">Why play with us</a>
+          <a class="footer-link" href="#about">About</a>
+          <a class="footer-link" href="#how">How to play</a>
+        </nav>
+
+        <div class="footer-col footer-col-info">
+          <h3>Project info</h3>
+          <p>Built with vanilla HTML, CSS and JavaScript. No backend, no tracking, no paid APIs.</p>
+          <p class="footer-run">Run locally: open <code>index.html</code> or serve the folder with any static server.</p>
+        </div>
+      </div>
+
+      <div class="footer-credits">
+        <p><strong>Game credits.</strong> Logic Master, Setify and Graph X are original games built for this arcade with vanilla HTML, CSS and JavaScript. Cover art is original illustration, not a screenshot.</p>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; <span id="year">2026</span> Discrete Math Arcade. A student project for Discrete Mathematics.</p>
+        <a href="#home" class="back-to-top">Back to top
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= GAME LAUNCH MODAL ================= -->
+  <dialog class="game-modal" id="gameModal" aria-labelledby="modalTitle">
+    <div class="modal-shell" id="modalShell">
+      <button class="modal-close" id="modalClose" type="button" aria-label="Close game launch window">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke-linecap="round"/></svg>
+      </button>
+
+      <!-- Preview / briefing view -->
+      <div class="modal-view" id="modalPreview">
+        <div class="modal-media">
+          <img id="modalCover" src="assets/covers/logic-master.jpg" alt="Logic Master cover illustration">
+          <div class="modal-media-shade" aria-hidden="true"></div>
+          <div class="modal-media-top">
+            <span class="card-index" id="modalIndex">01</span>
+            <span class="difficulty-pill" id="modalDifficulty">Medium</span>
+          </div>
+          <div class="modal-media-bottom">
+            <span class="modal-category" id="modalCategory">Mathematical Logic</span>
+            <span class="modal-cover-note">Cover illustration</span>
+          </div>
+        </div>
+
+        <div class="modal-content">
+          <p class="eyebrow modal-eyebrow" id="modalKicker">Game briefing</p>
+          <h2 class="modal-title" id="modalTitle">Logic Master</h2>
+          <p class="modal-desc" id="modalDesc"></p>
+
+          <div class="modal-tags" id="modalTags"></div>
+
+          <div class="modal-block">
+            <h3>Quick briefing</h3>
+            <ul class="modal-instructions" id="modalInstructions"></ul>
+          </div>
+
+          <div class="modal-block modal-skills-block">
+            <h3>What you'll practise</h3>
+            <div class="modal-skills" id="modalSkills"></div>
+          </div>
+
+          <p class="modal-source" id="modalSource"></p>
+
+          <div class="modal-actions">
+            <button class="btn btn-primary btn-lg" id="modalStart" type="button">
+              Start game
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+            </button>
+            <a class="btn btn-ghost btn-lg" id="modalOpenTab" href="#" target="_blank" rel="noopener noreferrer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Open in new tab
+            </a>
+          </div>
+          <p class="modal-note" id="modalNote">Runs in the arcade · free · no download</p>
+          <button class="modal-back-arcade" id="modalBack" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Back to arcade
+          </button>
+        </div>
+      </div>
+
+      <!-- Embedded game view -->
+      <div class="embed-view" id="embedView" hidden>
+        <div class="embed-bar">
+          <button class="embed-back" id="embedBack" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Back to arcade
+          </button>
+          <div class="embed-title" id="embedTitle">Logic Master</div>
+          <div class="embed-tools">
+            <a class="embed-tool" id="embedExternal" href="#" target="_blank" rel="noopener noreferrer">Open in new tab
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <button class="embed-tool" id="embedFull" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Fullscreen
+            </button>
+          </div>
+        </div>
+
+        <div class="embed-frame-wrap" id="embedWrap">
+          <div class="embed-loading" id="embedLoading">
+            <span class="spinner" aria-hidden="true"></span>
+            <p>Loading game…</p>
+          </div>
+          <iframe id="gameFrame" title="External game" allow="fullscreen; autoplay; encrypted-media; clipboard-write" allowfullscreen referrerpolicy="no-referrer-when-downgrade" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation"></iframe>
+        </div>
+        <p class="embed-foot">If the game doesn't load here, use <strong>Open in new tab</strong> — some creators only support their own full-window layout.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <noscript>
+    <p class="noscript-note">Discrete Math Arcade needs JavaScript to render the game library and to play Logic Master, Setify and Graph X.</p>
+  </noscript>
+
+  <script src="js/games.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
